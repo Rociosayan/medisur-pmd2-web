@@ -26,6 +26,18 @@ código del navegador.
 Las operaciones de negocio (`create_sale`, `settle_sale`) son funciones en la base de datos:
 el intento no autorizado queda registrado en la bitácora de auditoría en lugar de ejecutarse.
 
+## Dos formas de entrar
+
+**Modo demostración (público, sin credenciales).** En la pantalla de acceso hay un botón por
+cada rol. Abre el sistema con datos de ejemplo incluidos en la propia página: el menú, los
+módulos visibles y las acciones permitidas cambian igual que con una cuenta real, pero nada
+se lee ni se escribe en la base de datos. Las ventas y cobros registrados así viven solo en
+la pantalla y se pierden al salir. Sirve para mostrar el caso en clase sin repartir
+contraseñas.
+
+**Acceso con cuenta (real).** Valida correo y contraseña contra Neon Auth y aplica los
+permisos en la base de datos. Es el modo que demuestra el control de accesos de verdad.
+
 ## Arquitectura
 
 - **Interfaz**: React 19 con Vite y TypeScript. Una sola página, sin servidor propio.

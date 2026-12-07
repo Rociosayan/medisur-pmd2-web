@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createClient } from '@neon/neon-js/supabase'
 import { Activity, ArrowRight, BookOpen, CheckCircle2, ClipboardList, CreditCard, Database, FileClock, LayoutDashboard, LogOut, Package, Plus, Search, ShieldCheck, ShoppingBag, Users } from 'lucide-react'
+import demoData from './demo-data.json'
 import './style.css'
 
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL as string | undefined
@@ -41,6 +42,18 @@ const weeks = [
 ]
 const money = (n: number) => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(n)
 
+const privileged: Role[] = ['auditor', 'data_owner', 'administrador']
+const demoNow = () => new Date().toISOString()
+const demoSeedSales = (): Sale[] => [
+  { id: 1, code: 'V-DEMO-001', customer_id: 1, total: 24, status: 'Pagada', created_at: demoNow() },
+  { id: 2, code: 'V-DEMO-002', customer_id: 2, total: 16, status: 'Pendiente', created_at: demoNow() },
+]
+const demoSeedAudits = (): Audit[] => [
+  { id: 3, action: 'Lectura del catálogo de datos', outcome: 'Denegado', actor_role: 'vendedor', created_at: demoNow() },
+  { id: 2, action: 'Cobro de la venta V-DEMO-001', outcome: 'Permitido', actor_role: 'cajero', created_at: demoNow() },
+  { id: 1, action: 'Registro de la venta V-DEMO-001', outcome: 'Permitido', actor_role: 'vendedor', created_at: demoNow() },
+]
+
 function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -64,6 +77,7 @@ function App() {
   const [paySaleId, setPaySaleId] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('Efectivo')
   const [busy, setBusy] = useState(false)
+  const [demoRole, setDemoRole] = useState<Role | null>(null)
 
   useEffect(() => {
     if (!db) { setLoading(false); return }
@@ -80,8 +94,29 @@ function App() {
     })
   }, [session])
 
+  function enterDemo(role: Role) {
+    setError(''); setNotice(''); setSection('resumen')
+    setSales(demoSeedSales()); setAudits(demoSeedAudits())
+    setDemoRole(role)
+    setProfile({ id: `demo-${role}`, name: `${roleNames[role]} MediSur`, role })
+  }
+  function leaveDemo() {
+    setDemoRole(null); setProfile(null); setSession(null)
+    setSales([]); setAudits([]); setNotice(''); setEmail(''); setPassword('')
+  }
+
   async function refresh() {
-    if (!db || !profile) return
+    if (!profile) return
+    if (demoRole) {
+      const open = privileged.includes(profile.role)
+      setProducts(demoData.products as Product[])
+      setCustomers(demoData.customers as Customer[])
+      setMetadata(open ? (demoData.metadata as Record<string, string>[]) : [])
+      setQuality(open ? (demoData.quality as Record<string, string | number>[]) : [])
+      setGovernance(open ? (demoData.governance as Record<string, string>[]) : [])
+      return
+    }
+    if (!db) return
     const [p, c, s, a, m, q, g] = await Promise.all([
       db.from('products').select('id,code,name,category,price,active').order('name'),
       db.from('customer_directory').select('id,code,name,district').order('id').limit(100),
@@ -111,7 +146,19 @@ function App() {
     if (!current.session) setError('No se pudo abrir la sesión. Vuelve a intentarlo.')
   }
   async function sale(e: React.FormEvent) {
-    e.preventDefault(); if (!db || !profile) return
+    e.preventDefault(); if (!profile) return
+    if (demoRole) {
+      const chosen = products.find(p => p.id === Number(productId))
+      if (!chosen) return
+      const id = sales.reduce((n, s) => Math.max(n, s.id), 0) + 1
+      const code = `V-DEMO-${String(id).padStart(3, '0')}`
+      const created = demoNow()
+      setSales([{ id, code, customer_id: Number(customerId), total: Number(chosen.price) * Number(quantity), status: 'Pendiente', created_at: created }, ...sales])
+      setAudits([{ id: audits.reduce((n, a) => Math.max(n, a.id), 0) + 1, action: `Registro de la venta ${code}`, outcome: 'Permitido', actor_role: profile.role, created_at: created }, ...audits])
+      setNotice(`Venta ${code} registrada en el modo demostración. El cajero puede cobrarla.`)
+      return
+    }
+    if (!db) return
     setBusy(true); setNotice('')
     const { data, error: actionError } = await db.rpc('create_sale', { p_customer_id: Number(customerId), p_product_id: Number(productId), p_quantity: Number(quantity) })
     const rejected = typeof data === 'string' && /^(DENEGADO|RECHAZADO):/.test(data)
@@ -119,7 +166,17 @@ function App() {
     if (!actionError) void refresh()
   }
   async function pay(e: React.FormEvent) {
-    e.preventDefault(); if (!db) return
+    e.preventDefault(); if (!profile) return
+    if (demoRole) {
+      const target = sales.find(s => s.id === Number(paySaleId))
+      if (!target) return
+      const created = demoNow()
+      setSales(sales.map(s => s.id === target.id ? { ...s, status: 'Pagada' } : s))
+      setAudits([{ id: audits.reduce((n, a) => Math.max(n, a.id), 0) + 1, action: `Cobro de la venta ${target.code} · ${paymentMethod}`, outcome: 'Permitido', actor_role: profile.role, created_at: created }, ...audits])
+      setNotice(`Cobro de ${target.code} registrado en el modo demostración.`)
+      return
+    }
+    if (!db) return
     setBusy(true); setNotice('')
     const { data, error: actionError } = await db.rpc('settle_sale', { p_sale_id: Number(paySaleId), p_method: paymentMethod })
     const rejected = typeof data === 'string' && /^(DENEGADO|RECHAZADO):/.test(data)
@@ -134,11 +191,11 @@ function App() {
   const revenue = sales.filter(s => s.status === 'Pagada').reduce((n, s) => n + Number(s.total), 0)
 
   if (loading) return <div className="loading">Preparando MediSur…</div>
-  if (!db) return <div className="setup"><div className="brand large"><span className="brand-mark">✳</span><span>MediSur</span></div><h1>La aplicación está preparada.</h1><p>Falta conectar el proyecto Neon. Las variables de entorno de Vercel son <code>VITE_NEON_AUTH_URL</code> y <code>VITE_NEON_DATA_API_URL</code>.</p></div>
-  if (!session || !profile) return <main className="login-page"><div className="login-intro"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><div><p className="intro-kicker">Proyecto de ejemplo · PMD2</p><h1>Una farmacia.<br />Siete semanas.<br />Un sistema que se puede recorrer.</h1><p>Del catálogo y las transacciones a la calidad, los permisos y los indicadores. Cada cuenta abre una vista distinta del mismo caso.</p></div><div className="login-footer">Fundamentos de Gestión de Datos · TECSUP 2026-II</div></div><div className="login-panel"><div className="login-card"><span className="panel-symbol"><ShieldCheck size={26} /></span><h2>Ingresar al sistema</h2><p>Usa la cuenta de prueba asignada a tu rol.</p><form onSubmit={login}><label>Correo de prueba<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="vendedor@medisur.demo" required /></label><label>Contraseña<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required /></label>{error && <div className="error" role="alert">{error}</div>}<button className="primary" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'} <ArrowRight size={17} /></button></form><div className="login-hint">Las cuentas tienen permisos diferentes. Cambiar el nombre del rol en la pantalla no cambia el acceso.</div></div></div></main>
+  if (!db && !demoRole) return <div className="setup"><div className="brand large"><span className="brand-mark">✳</span><span>MediSur</span></div><h1>La aplicación está preparada.</h1><p>Falta conectar el proyecto Neon. Las variables de entorno de Vercel son <code>VITE_NEON_AUTH_URL</code> y <code>VITE_NEON_DATA_API_URL</code>.</p></div>
+  if (!profile) return <main className="login-page"><div className="login-intro"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><div><p className="intro-kicker">Proyecto de ejemplo · PMD2</p><h1>Una farmacia.<br />Siete semanas.<br />Un sistema que se puede recorrer.</h1><p>Del catálogo y las transacciones a la calidad, los permisos y los indicadores. Cada cuenta abre una vista distinta del mismo caso.</p></div><div className="login-footer">Fundamentos de Gestión de Datos · TECSUP 2026-II</div></div><div className="login-panel"><div className="login-card"><span className="panel-symbol"><ShieldCheck size={26} /></span><h2>Ingresar al sistema</h2><p>Usa la cuenta de prueba asignada a tu rol.</p><form onSubmit={login}><label>Correo de prueba<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="vendedor@medisur.demo" required /></label><label>Contraseña<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required /></label>{error && <div className="error" role="alert">{error}</div>}<button className="primary" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'} <ArrowRight size={17} /></button></form><div className="demo-access"><span className="demo-divider">o recorre el sistema sin cuenta</span><div className="demo-roles">{all.map(r => <button key={r} type="button" className="ghost" onClick={() => enterDemo(r)}>{roleNames[r]}</button>)}</div><p>Modo demostración: los datos son de ejemplo y viven solo en esta pantalla. Nada se guarda en la base de datos.</p></div><div className="login-hint">Las cuentas tienen permisos diferentes. Cambiar el nombre del rol en la pantalla no cambia el acceso.</div></div></div></main>
   return <div className="shell">
-    <aside className="sidebar"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><p className="sidebar-caption">Proyecto de datos · PMD2</p><nav aria-label="Módulos">{allowed.map(item => <button key={item.id} className={`nav-item ${active?.id === item.id ? 'current' : ''}`} onClick={() => { setSection(item.id); setNotice('') }}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span><small>{item.week}</small></button>)}</nav><div className="sidebar-bottom"><div className="user-avatar">{profile.name.slice(0, 1)}</div><div className="user-meta"><strong>{profile.name}</strong><span>{roleNames[profile.role]}</span></div><button aria-label="Cerrar sesión" className="icon-button" onClick={async () => { await db.auth.signOut(); setSession(null); setProfile(null) }}><LogOut size={18} /></button></div></aside>
-    <div className="workspace"><header className="topbar"><div><span className="crumb">MediSur / {active?.label}</span><p>Farmacia de demostración · datos ficticios</p></div><div className="role-chip"><span className="status-dot" /> {roleNames[profile.role]}</div></header><main className="content">
+    <aside className="sidebar"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><p className="sidebar-caption">Proyecto de datos · PMD2</p><nav aria-label="Módulos">{allowed.map(item => <button key={item.id} className={`nav-item ${active?.id === item.id ? 'current' : ''}`} onClick={() => { setSection(item.id); setNotice('') }}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span><small>{item.week}</small></button>)}</nav><div className="sidebar-bottom"><div className="user-avatar">{profile.name.slice(0, 1)}</div><div className="user-meta"><strong>{profile.name}</strong><span>{roleNames[profile.role]}</span></div><button aria-label="Cerrar sesión" className="icon-button" onClick={async () => { if (demoRole) { leaveDemo(); return } await db?.auth.signOut(); setSession(null); setProfile(null) }}><LogOut size={18} /></button></div></aside>
+    <div className="workspace"><header className="topbar"><div><span className="crumb">MediSur / {active?.label}</span><p>Farmacia de demostración · datos ficticios{demoRole ? ' · modo demostración, sin base de datos' : ''}</p></div><div className="role-chip"><span className="status-dot" /> {roleNames[profile.role]}</div></header><main className="content">
       {notice && <div className="notice" role="status"><CheckCircle2 size={18} /> {notice}</div>}
       {active?.id === 'resumen' && <><div className="hero"><div><p>Un caso para enseñar el recorrido completo</p><h1>Del dato de origen a una decisión confiable.</h1><span>Explora la farmacia según tu rol. Las acciones permitidas y los datos visibles cambian con la cuenta que usas.</span><button onClick={() => setSection('ruta')}>Ver las semanas 9 a 15 <ArrowRight size={17} /></button></div><div className="hero-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="cross">✳</div><div className="art-label">DATOS PARA CUIDAR MEJOR</div></div></div><div className="stats"><div><span>Productos activos</span><strong>{products.filter(p => p.active).length}</strong><small>Catálogo de MediSur</small></div><div><span>Ventas visibles</span><strong>{sales.length}</strong><small>Operaciones de ejemplo</small></div><div><span>Cobros pendientes</span><strong>{openSales.length}</strong><small>Seguimiento del cajero</small></div><div><span>Acciones auditadas</span><strong>{audits.length}</strong><small>Últimos eventos visibles</small></div></div><div className="section-heading"><h2>Tu espacio de trabajo</h2><p>Accesos disponibles para {roleNames[profile.role].toLowerCase()}.</p></div><div className="feature-grid">{allowed.filter(x => x.id !== 'resumen').slice(0, 6).map(item => <button className="feature" key={item.id} onClick={() => setSection(item.id)}><item.icon size={23} strokeWidth={1.7} /><strong>{item.label}</strong><span>Semana {item.week}</span><ArrowRight className="feature-arrow" size={17} /></button>)}</div></>}
       {active?.id === 'catalogo' && <><PageHeading title="Catálogo de productos" subtitle="Consulta precios y categorías antes de registrar una venta." week="Semana 9" /><div className="toolbar"><div className="search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar producto o categoría" /></div><span>{filtered.length} productos</span></div><div className="product-grid">{filtered.map(p => <article className="product" key={p.id}><div className="product-icon"><Package size={26} strokeWidth={1.4} /></div><div><small>{p.category} · {p.code}</small><h3>{p.name}</h3></div><div className="product-foot"><strong>{money(Number(p.price))}</strong><span className={p.active ? 'pill' : 'pill muted'}>{p.active ? 'Disponible' : 'Inactivo'}</span></div></article>)}</div></>}
