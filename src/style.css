@@ -4,9 +4,13 @@
 @media(max-width:780px){.shell{display:block}.sidebar{height:auto;min-height:0;position:static;padding:14px}.sidebar-caption,.sidebar-bottom{display:none}.sidebar nav{display:flex;overflow:auto;margin-top:12px}.nav-item{white-space:nowrap;width:auto}.nav-item small{display:none}.topbar{height:65px;padding:0 20px}.topbar p{display:none}.content{padding:20px}.hero{grid-template-columns:1fr}.hero-art{display:none}.login-page{grid-template-columns:1fr}.login-intro{min-height:380px;padding:30px}.login-intro h1{font-size:39px}.login-intro:after{font-size:420px}.login-panel{padding:40px 20px}.action-panel{grid-template-columns:1fr;gap:10px}.architecture>div{min-width:160px}}
 @media(max-width:550px){.stats,.feature-grid,.product-grid,.form-grid{grid-template-columns:1fr}.section-heading{display:block}.section-heading p{margin-top:7px}.page-heading{padding:24px}.page-heading h1{font-size:29px}.heading-decoration{display:none}.hero h1{font-size:30px}.role-chip{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-.demo-access{margin-top:30px;padding-top:24px;border-top:1px solid #dce9e4}
-.demo-divider{display:block;text-align:center;color:#78908a;font-size:13px;letter-spacing:.02em;margin-bottom:16px}
-.demo-roles{display:flex;flex-wrap:wrap;gap:9px}
-.demo-roles .ghost{flex:1 1 auto;min-width:118px;border:1px solid #bcd7cd;border-radius:11px;background:#f4faf7;color:#055c4c;min-height:42px;padding:0 14px;font-weight:650;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}
-.demo-roles .ghost:hover{background:#e3f3ec;border-color:#008e75}
-.demo-access>p{margin:14px 0 0;color:#78908a;font-size:12.5px;line-height:1.55}
+.role-access{margin:4px 0 0}
+.demo-roles{display:flex;flex-direction:column;gap:9px}
+.demo-roles .ghost{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;border:1px solid #cfe3da;border-radius:12px;background:#f6fbf9;color:#0b4f42;padding:13px 16px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.demo-roles .ghost span{display:flex;flex-direction:column;gap:2px}
+.demo-roles .ghost strong{font-size:15px;font-weight:700;color:#07443a}
+.demo-roles .ghost small{font-size:12.5px;color:#6f8a83;font-weight:500}
+.demo-roles .ghost svg{color:#008e75;flex:none}
+.demo-roles .ghost:hover{background:#eaf6f1;border-color:#008e75;transform:translateX(2px)}
+.role-note{margin:14px 0 0;color:#78908a;font-size:12.5px;line-height:1.55}
+.demo-divider{display:block;text-align:center;color:#8aa09a;font-size:12.5px;letter-spacing:.02em;margin:26px 0 20px;position:relative}
