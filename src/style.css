@@ -19,3 +19,13 @@
 .switch-role:hover{background:#eaf6f1;border-color:#008e75}
 .switch-role svg{color:#008e75}
 @media (max-width:720px){.switch-role span{display:none}}
+.chart{display:flex;align-items:flex-end;gap:14px;padding:22px 20px 16px;background:#ffffff;border:1px solid #e3efe9;border-radius:16px;min-height:220px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%}
+.chart-track{flex:1;width:100%;max-width:58px;display:flex;align-items:flex-end;background:#f2f8f5;border-radius:9px;overflow:hidden;min-height:120px}
+.chart-bar{width:100%;background:linear-gradient(180deg,#19a98c,#008e75);border-radius:9px 9px 0 0;min-height:3px;transition:height .3s}
+.chart-col span{font-size:12.5px;color:#5f7a73;text-transform:capitalize;font-weight:650}
+.chart-col small{font-size:11.5px;color:#8aa09a}
+.pill.warn{background:#fdf3e2;color:#9a6a12;border-color:#f0dcb8}
+.link-danger{border:0;background:none;color:#b3401f;font-weight:650;font-size:13px;cursor:pointer;padding:0}
+.link-danger:hover{text-decoration:underline}
+.toolbar .switch-role{margin-left:auto}

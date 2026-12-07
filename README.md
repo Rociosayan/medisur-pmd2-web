@@ -38,6 +38,24 @@ contraseñas.
 **Acceso con cuenta (real).** Valida correo y contraseña contra Neon Auth y aplica los
 permisos en la base de datos. Es el modo que demuestra el control de accesos de verdad.
 
+## Qué se puede hacer en el sistema
+
+| Pantalla | Lectura | Escritura |
+|---|---|---|
+| Catálogo | Precios, categorías y stock | Alta de producto y ajuste de stock (responsable de datos, administrador) |
+| Clientes | Directorio; documento, correo y teléfono solo para roles autorizados | Alta (vendedor), actualización de contacto (cajero), baja (responsable de datos, administrador), descarga en CSV |
+| Ventas | Historial de operaciones | Registro de venta, que descuenta stock (vendedor) |
+| Cobros | Ventas pendientes | Confirmación del cobro (cajero, administrador) |
+| Reportes | Indicadores, ventas por día, productos más vendidos y stock por reponer | — |
+| Catálogo de datos | Diccionario con sensibilidad y fuente de cada campo | — |
+| Calidad y ETL | Las cinco dimensiones medidas contra su meta | — |
+| Gobierno | Matriz de gobierno y matriz de permisos por rol | — |
+| Auditoría | Bitácora, intentos bloqueados, ventas pendientes, pilares del DQM y checklist | — |
+
+Las reglas de calidad se aplican antes de grabar: nombre de al menos tres caracteres,
+documento de ocho dígitos y único, correo y teléfono con formato válido, distrito obligatorio.
+Un rechazo o una denegación quedan en la bitácora igual que una operación válida.
+
 ## Arquitectura
 
 - **Interfaz**: React 19 con Vite y TypeScript. Una sola página, sin servidor propio.
