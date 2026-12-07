@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createClient } from '@neon/neon-js/supabase'
-import { Activity, ArrowRight, BarChart3, BookOpen, CheckCircle2, ClipboardList, CreditCard, Database, FileClock, LayoutDashboard, LogOut, Package, Plus, Search, ShieldCheck, ShoppingBag, Users } from 'lucide-react'
+import { Activity, ArrowRight, BarChart3, Boxes, BookOpen, CheckCircle2, ClipboardList, CreditCard, Database, FileClock, LayoutDashboard, LogOut, Package, Plus, Search, ShieldCheck, ShoppingBag, Users } from 'lucide-react'
 import demoData from './demo-data.json'
 import './style.css'
 
@@ -31,6 +31,7 @@ const nav: Item[] = [
   { id: 'cobros', label: 'Cobros', icon: CreditCard, roles: ['cajero', 'auditor', 'data_owner', 'administrador'], tag: 'Caja' },
   { id: 'reportes', label: 'Reportes', icon: BarChart3, roles: all, tag: 'Tablero' },
   { id: 'metadatos', label: 'Catálogo de datos', icon: Database, roles: ['auditor', 'data_owner', 'administrador'], tag: 'Metadatos' },
+  { id: 'arquitectura', label: 'Arquitectura', icon: Boxes, roles: ['auditor', 'data_owner', 'administrador'], tag: 'Diseño' },
   { id: 'calidad', label: 'Calidad y ETL', icon: Activity, roles: ['auditor', 'data_owner', 'administrador'], tag: 'Procesos' },
   { id: 'gobierno', label: 'Gobierno', icon: ShieldCheck, roles: ['auditor', 'data_owner', 'administrador'], tag: 'Accesos' },
   { id: 'auditoria', label: 'Auditoría', icon: FileClock, roles: ['auditor', 'data_owner', 'administrador'], tag: 'Bitácora' },
@@ -57,6 +58,25 @@ const permissionMatrix: string[][] = [
   ['Ver documento, correo y teléfono', 'No', 'No', 'Sí', 'Sí', 'Sí'],
   ['Leer catálogo de datos y bitácora', 'No', 'No', 'Sí', 'Sí', 'Sí'],
 ]
+const lakeComparison: string[][] = [
+  ['Data Warehouse', 'Datos ya limpios y modelados', 'Reportes y tableros de gestión', 'Rígido ante datos nuevos'],
+  ['Data Lake', 'Datos crudos, tal como llegan', 'Exploración y ciencia de datos', 'Se vuelve un pantano sin catálogo'],
+  ['Data Lakehouse', 'Zonas bronce, plata y oro sobre un mismo almacén', 'Operación, análisis y modelos a la vez', 'Exige gobierno desde el primer día'],
+]
+const architectureToday: [string, string, string][] = [
+  ['ING', 'Ingesta', 'Registro en mostrador, archivos CSV por sede y la base heredada.'],
+  ['ALM', 'Almacenamiento', 'Una base relacional en la nube, con el catálogo de metadatos al lado.'],
+  ['PRO', 'Procesamiento', 'Reglas de calidad aplicadas al grabar y un proceso de migración por lotes.'],
+  ['CON', 'Consumo', 'Menú por rol, reportes de la operación y bitácora para auditoría.'],
+]
+const architectureFuture: [string, string, string][] = [
+  ['ING', 'Ingesta', 'Cuarenta sedes con punto de venta, recetas digitalizadas y sensores de la cadena de frío.'],
+  ['BRO', 'Zona bronce', 'El dato crudo, tal como llegó, sin transformar y con su fecha de llegada.'],
+  ['PLA', 'Zona plata', 'El dato limpio y validado, con las reglas de calidad ya aplicadas.'],
+  ['ORO', 'Zona oro', 'Tablas listas para el negocio: ventas por sede, rotación, quiebres de stock.'],
+  ['CAT', 'Catálogo de metadatos', 'Lo que impide que el lago se convierta en un pantano.'],
+  ['CON', 'Consumo', 'Tableros de gestión, alertas de temperatura, auditoría y ciencia de datos.'],
+]
 const dqmPillars: [string, string][] = [
   ['Personas', 'Cada conjunto de datos tiene un responsable y un custodio con nombre propio.'],
   ['Procesos', 'Las altas y las bajas pasan por reglas escritas que se aplican antes de grabar.'],
@@ -73,6 +93,18 @@ const auditChecklist: [string, string][] = [
   ['¿Las reglas de calidad están documentadas?', 'Las cinco dimensiones y sus metas figuran en la pantalla de calidad.'],
   ['¿Se puede trazar el origen del dato?', 'El catálogo de datos indica la fuente de cada campo.'],
 ]
+const accionPara = (metric: string) => {
+  const m = metric.toLowerCase()
+  if (m.includes('correo') || m.includes('contacto') || m.includes('teléfono')) return 'Pedir el correo y el teléfono al cobrar, y completar los registros antiguos desde mostrador.'
+  if (m.includes('fecha') || m.includes('iso')) return 'Forzar el formato ISO en el punto de venta y revisar las cargas históricas.'
+  if (m.includes('document') || m.includes('únic') || m.includes('unic') || m.includes('duplic')) return 'Revisar los documentos repetidos y conservar un solo registro por cliente.'
+  if (m.includes('catálogo') || m.includes('catalogo') || m.includes('metadato')) return 'Completar las descripciones de negocio que faltan en el catálogo de datos.'
+  if (m.includes('cliente existente') || m.includes('referencial') || m.includes('integridad')) return 'Bloquear en el punto de venta las operaciones sin cliente válido y depurar las existentes.'
+  if (m.includes('stock') || m.includes('inventario')) return 'Conciliar el inventario físico con el registrado y corregir las diferencias.'
+  if (m.includes('cobr') || m.includes('pend')) return 'Revisar las ventas pendientes y cerrarlas o anularlas con el responsable de caja.'
+  if (m.includes('sensible') || m.includes('acceso')) return 'Revisar el control de acceso de las columnas sensibles y dejar constancia en la bitácora.'
+  return 'Definir la acción con el responsable del dato y fijar fecha de revisión.'
+}
 const money = (n: number) => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(n)
 
 const privileged: Role[] = ['auditor', 'data_owner', 'administrador']
@@ -359,6 +391,20 @@ function App() {
       .sort((a, b) => b.qty - a.qty).slice(0, 5)
   }, [items, products])
   const blocked = audits.filter(a => a.outcome !== 'OK')
+  const remediation = useMemo(() => quality
+    .map(q => ({ metric: String(q.metric), dimension: String(q.dimension), owner: String(q.owner),
+                 gap: Number(q.target) - Number(q.value) }))
+    .filter(q => q.gap > 0)
+    .sort((a, b) => b.gap - a.gap)
+    .map(q => ({ ...q,
+      priority: q.gap > 10 ? 'ALTA' : 'MEDIA',
+      deadline: q.gap > 10 ? '30 días' : '90 días',
+      action: accionPara(q.metric) })), [quality])
+  const etlSteps: [string, string, string][] = [
+    ['Extracción', `${customers.length} clientes, ${products.length} productos y ${sales.length} operaciones leídos del origen.`, 'La fuente no se modifica: se lee y se deja intacta.'],
+    ['Transformación', 'Nombres normalizados, correos validados contra su patrón, teléfonos completados, montos negativos llevados a cero y documentos repetidos descartados.', 'Cada regla es verificable y se puede repetir.'],
+    ['Carga', `${customers.length + products.length + sales.length} filas escritas en el destino, con el catálogo de metadatos actualizado.`, 'El destino queda listo para la operación diaria.'],
+  ]
   const revenue = sales.filter(s => s.status === 'Pagada').reduce((n, s) => n + Number(s.total), 0)
 
   if (loading) return <div className="loading">Preparando MediSur…</div>
@@ -385,9 +431,17 @@ function App() {
         <div className="section-heading"><h2>Stock por reponer</h2><p>Los seis productos con menos unidades.</p></div>
         <DataTable headers={['Producto', 'Categoría', 'Stock']} rows={[...products].sort((a, b) => Number(a.stock) - Number(b.stock)).slice(0, 6).map(p => [p.name, p.category, String(p.stock)])} /></>}
       {active?.id === 'metadatos' && <><PageHeading title="Catálogo de datos" subtitle="Nombre, significado, sensibilidad y fuente de los campos." tag="Metadatos" /><DataTable headers={['Tabla', 'Columna', 'Descripción', 'Sensibilidad', 'Fuente']} rows={metadata.map(m => [m.table_name, m.column_name, m.description, m.sensitivity, m.source])} /></>}
-      {active?.id === 'calidad' && <><PageHeading title="Calidad y ETL" subtitle="Métricas de la copia de trabajo, medidas antes y después de la transformación." tag="Calidad" /><div className="architecture"><div>SQLite oficial <span>Origen</span></div><ArrowRight size={20} /><div>Pandas + reglas <span>Transformación</span></div><ArrowRight size={20} /><div>Neon <span>Servicio de ejemplo</span></div></div><DataTable headers={['Dimensión', 'Indicador', 'Valor', 'Meta', 'Responsable']} rows={quality.map(q => [String(q.dimension), String(q.metric), `${q.value}%`, `${q.target}%`, String(q.owner)])} /></>}
+      {active?.id === 'arquitectura' && <><PageHeading title="Arquitectura de datos" subtitle="Dónde vive el dato hoy y cómo escala cuando la farmacia crece." tag="Diseño" />
+        <div className="section-heading"><h2>Hoy · una sede, una base relacional</h2><p>El tamaño actual se resuelve con un almacén ordenado y reglas al escribir.</p></div>
+        <div className="timeline">{architectureToday.map(([k, t, b]) => <div className="timeline-item" key={k}><span>{k}</span><div><h2>{t}</h2><p>{b}</p></div></div>)}</div>
+        <div className="section-heading"><h2>A tres años · cuarenta sedes, un lakehouse</h2><p>Con sensores, recetas digitalizadas y volúmenes mil veces mayores, el diseño cambia de forma.</p></div>
+        <div className="timeline">{architectureFuture.map(([k, t, b]) => <div className="timeline-item" key={k}><span>{k}</span><div><h2>{t}</h2><p>{b}</p></div></div>)}</div>
+        <div className="section-heading"><h2>Las tres formas de almacenar</h2><p>Ninguna es mejor en abstracto: depende de qué se va a hacer con el dato.</p></div>
+        <DataTable headers={['Enfoque', 'Qué guarda', 'Para qué sirve', 'Su riesgo']} rows={lakeComparison} />
+        <div className="permission-banner"><Database size={25} /><p>Sin catálogo de metadatos, un lago de datos se convierte en un pantano: nadie sabe qué significa cada campo, de dónde vino ni quién responde por él.</p></div></>}
+      {active?.id === 'calidad' && <><PageHeading title="Calidad y ETL" subtitle="Métricas de la copia de trabajo, medidas antes y después de la transformación." tag="Calidad" /><div className="architecture"><div>Base oficial <span>Origen</span></div><ArrowRight size={20} /><div>Reglas de limpieza <span>Transformación</span></div><ArrowRight size={20} /><div>Base de la demo <span>Destino</span></div></div><div className="section-heading"><h2>El proceso de migración, paso a paso</h2><p>Lo que hace cada etapa y con cuántas filas trabaja ahora mismo.</p></div><div className="timeline">{etlSteps.map(([t, b, note]) => <div className="timeline-item" key={t}><span>{t.slice(0, 3).toUpperCase()}</span><div><h2>{t}</h2><p>{b}</p><p className="muted-note">{note}</p></div></div>)}</div><div className="section-heading"><h2>Las cinco dimensiones medidas</h2><p>Cada indicador se compara contra su meta.</p></div><DataTable headers={['Dimensión', 'Indicador', 'Valor', 'Meta', 'Responsable']} rows={quality.map(q => [String(q.dimension), String(q.metric), `${q.value}%`, `${q.target}%`, String(q.owner)])} /></>}
       {active?.id === 'gobierno' && <><PageHeading title="Gobierno de datos" subtitle="Responsables y reglas de acceso por conjunto de datos." tag="Accesos" /><div className="permission-banner"><ShieldCheck size={25} /><p>Los permisos se comprueban en la base de datos. El menú muestra solo los módulos de tu rol, y una llamada directa tampoco debe permitir acciones no autorizadas.</p></div><DataTable headers={['Conjunto', 'Data owner', 'Data steward', 'Regla de acceso']} rows={governance.map(g => [g.dataset, g.owner_role, g.steward_role, g.access_rule])} /><div className="section-heading"><h2>Matriz de permisos por rol</h2><p>Qué puede hacer cada cuenta. La base de datos aplica esta tabla; la pantalla solo la refleja.</p></div><DataTable headers={['Acción', 'Vendedor', 'Cajero', 'Auditor', 'Resp. de datos', 'Administrador']} rows={permissionMatrix} /><div className="permission-banner"><Users size={25} /><p>Marco DAMA-DMBOK: el data owner responde por el conjunto de datos y el custodio lo mantiene. El tratamiento del documento y del correo se rige por la Ley 29733 de protección de datos personales.</p></div></>}
-      {active?.id === 'auditoria' && <><PageHeading title="Auditoría y KPI" subtitle="Acciones registradas, seguimiento de cobros y evidencia para el plan DQM." tag="Control" /><div className="stats audit-stats"><div><span>Ingresos confirmados</span><strong>{money(revenue)}</strong></div><div><span>Ventas pendientes</span><strong>{openSales.length}</strong></div><div><span>Eventos recientes</span><strong>{audits.length}</strong></div></div><DataTable headers={['Acción', 'Resultado', 'Rol', 'Fecha']} rows={audits.map(a => [a.action, a.outcome, a.actor_role, new Date(a.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Intentos bloqueados</h2><p>Lo que el sistema impidió también es evidencia de control.</p></div><DataTable headers={['Acción', 'Resultado', 'Rol', 'Fecha']} rows={blocked.map(a => [a.action, a.outcome, a.actor_role, new Date(a.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Ventas pendientes de cobro</h2><p>Operaciones registradas que todavía no pasaron por caja.</p></div><DataTable headers={['Venta', 'Total', 'Registrada']} rows={openSales.map(v => [v.code, money(Number(v.total)), new Date(v.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Los cinco pilares del DQM</h2><p>Gestión de la calidad de datos aplicada a la farmacia.</p></div><div className="timeline">{dqmPillars.map(([t, b]) => <div className="timeline-item" key={t}><span>{t.slice(0, 3).toUpperCase()}</span><div><h2>{t}</h2><p>{b}</p></div></div>)}</div><div className="section-heading"><h2>Checklist de auditoría</h2><p>Cada control, con la evidencia que lo respalda en este sistema.</p></div><DataTable headers={['Control', 'Evidencia']} rows={auditChecklist.map(([q, a]) => [q, a])} /></>}
+      {active?.id === 'auditoria' && <><PageHeading title="Auditoría y KPI" subtitle="Acciones registradas, seguimiento de cobros y evidencia para el plan DQM." tag="Control" /><div className="stats audit-stats"><div><span>Ingresos confirmados</span><strong>{money(revenue)}</strong></div><div><span>Ventas pendientes</span><strong>{openSales.length}</strong></div><div><span>Eventos recientes</span><strong>{audits.length}</strong></div></div><DataTable headers={['Acción', 'Resultado', 'Rol', 'Fecha']} rows={audits.map(a => [a.action, a.outcome, a.actor_role, new Date(a.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Intentos bloqueados</h2><p>Lo que el sistema impidió también es evidencia de control.</p></div><DataTable headers={['Acción', 'Resultado', 'Rol', 'Fecha']} rows={blocked.map(a => [a.action, a.outcome, a.actor_role, new Date(a.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Ventas pendientes de cobro</h2><p>Operaciones registradas que todavía no pasaron por caja.</p></div><DataTable headers={['Venta', 'Total', 'Registrada']} rows={openSales.map(v => [v.code, money(Number(v.total)), new Date(v.created_at).toLocaleString('es-PE')])} /><div className="section-heading"><h2>Los cinco pilares del DQM</h2><p>Gestión de la calidad de datos aplicada a la farmacia.</p></div><div className="timeline">{dqmPillars.map(([t, b]) => <div className="timeline-item" key={t}><span>{t.slice(0, 3).toUpperCase()}</span><div><h2>{t}</h2><p>{b}</p></div></div>)}</div><div className="section-heading"><h2>Checklist de auditoría</h2><p>Cada control, con la evidencia que lo respalda en este sistema.</p></div><DataTable headers={['Control', 'Evidencia']} rows={auditChecklist.map(([q, a]) => [q, a])} /><div className="section-heading"><h2>Plan de remediación</h2><p>No es una lista de buenas intenciones: sale de los indicadores que no llegan a su meta. Cada acción tiene responsable y plazo.</p></div>{remediation.length ? <DataTable headers={['Prioridad', 'Indicador', 'Brecha', 'Acción propuesta', 'Responsable', 'Plazo']} rows={remediation.map(r => [r.priority, r.metric, `${r.gap.toFixed(1)} puntos`, r.action, r.owner, r.deadline])} /> : <div className="permission-banner"><CheckCircle2 size={25} /><p>Todos los indicadores alcanzan su meta. Corresponde mantener el monitoreo mensual.</p></div>}</>}
       {active?.id === 'ruta' && <><PageHeading title="Ciclo del dato" subtitle="Las siete etapas que recorre la información, del mostrador a la decisión." tag="Visión general" /><div className="timeline">{stages.map(([step, title, body]) => <div className="timeline-item" key={step}><span>{step}</span><div><h2>{title}</h2><p>{body}</p></div></div>)}</div><div className="permission-banner"><ClipboardList size={25} /><p>Esta web trabaja sobre una copia de demostración: las ventas y los cobros de prueba no alteran los datos oficiales de la farmacia.</p></div></>}
     </main></div>
   </div>
