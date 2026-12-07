@@ -1,0 +1,769 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "code": "MS0001",
+      "name": "Amoxicilina 500 mg x 21 cápsulas",
+      "category": "Genérico",
+      "price": 8.0,
+      "active": true
+    },
+    {
+      "id": 2,
+      "code": "MS0002",
+      "name": "Paracetamol 500 mg x 100 tabletas",
+      "category": "Genérico",
+      "price": 10.75,
+      "active": true
+    },
+    {
+      "id": 3,
+      "code": "MS0003",
+      "name": "Ibuprofeno 400 mg x 50 tabletas",
+      "category": "Genérico",
+      "price": 14.44,
+      "active": true
+    },
+    {
+      "id": 4,
+      "code": "MS0004",
+      "name": "Metformina 850 mg x 30 tabletas",
+      "category": "Genérico",
+      "price": 19.39,
+      "active": true
+    },
+    {
+      "id": 5,
+      "code": "MS0005",
+      "name": "Losartán 50 mg x 30 tabletas",
+      "category": "Genérico",
+      "price": 26.05,
+      "active": true
+    },
+    {
+      "id": 6,
+      "code": "MS0006",
+      "name": "Omeprazol 20 mg x 28 cápsulas",
+      "category": "Genérico",
+      "price": 35.0,
+      "active": true
+    },
+    {
+      "id": 7,
+      "code": "MS0007",
+      "name": "Panadol Forte x 100 tabletas",
+      "category": "Marca",
+      "price": 12.0,
+      "active": true
+    },
+    {
+      "id": 8,
+      "code": "MS0008",
+      "name": "Apronax 550 mg x 20 tabletas",
+      "category": "Marca",
+      "price": 17.45,
+      "active": true
+    },
+    {
+      "id": 9,
+      "code": "MS0009",
+      "name": "Dolocordralan Extra Forte x 100",
+      "category": "Marca",
+      "price": 25.37,
+      "active": true
+    },
+    {
+      "id": 10,
+      "code": "MS0010",
+      "name": "Nastizol Compuesto x 20",
+      "category": "Marca",
+      "price": 36.89,
+      "active": true
+    },
+    {
+      "id": 11,
+      "code": "MS0011",
+      "name": "Hirudoid Forte gel 40 g",
+      "category": "Marca",
+      "price": 53.64,
+      "active": true
+    },
+    {
+      "id": 12,
+      "code": "MS0012",
+      "name": "Bepanthen ungüento 30 g",
+      "category": "Marca",
+      "price": 78.0,
+      "active": true
+    },
+    {
+      "id": 13,
+      "code": "MS0013",
+      "name": "Clonazepam 0.5 mg x 30 tabletas",
+      "category": "Controlado",
+      "price": 18.0,
+      "active": true
+    },
+    {
+      "id": 14,
+      "code": "MS0014",
+      "name": "Alprazolam 0.5 mg x 30 tabletas",
+      "category": "Controlado",
+      "price": 25.11,
+      "active": false
+    },
+    {
+      "id": 15,
+      "code": "MS0015",
+      "name": "Tramadol 50 mg x 20 cápsulas",
+      "category": "Controlado",
+      "price": 35.01,
+      "active": true
+    },
+    {
+      "id": 16,
+      "code": "MS0016",
+      "name": "Pregabalina 75 mg x 30 cápsulas",
+      "category": "Controlado",
+      "price": 48.84,
+      "active": true
+    },
+    {
+      "id": 17,
+      "code": "MS0017",
+      "name": "Zolpidem 10 mg x 30 tabletas",
+      "category": "Controlado",
+      "price": 68.11,
+      "active": true
+    },
+    {
+      "id": 18,
+      "code": "MS0018",
+      "name": "Codeína jarabe 120 ml",
+      "category": "Controlado",
+      "price": 95.0,
+      "active": false
+    },
+    {
+      "id": 19,
+      "code": "MS0019",
+      "name": "Vitamina C 1 g x 30 tabletas",
+      "category": "Suplemento",
+      "price": 16.0,
+      "active": true
+    },
+    {
+      "id": 20,
+      "code": "MS0020",
+      "name": "Omega 3 x 100 cápsulas",
+      "category": "Suplemento",
+      "price": 23.53,
+      "active": true
+    },
+    {
+      "id": 21,
+      "code": "MS0021",
+      "name": "Magnesio con zinc x 60 tabletas",
+      "category": "Suplemento",
+      "price": 34.6,
+      "active": true
+    },
+    {
+      "id": 22,
+      "code": "MS0022",
+      "name": "Multivitamínico adulto x 30",
+      "category": "Suplemento",
+      "price": 50.87,
+      "active": true
+    },
+    {
+      "id": 23,
+      "code": "MS0023",
+      "name": "Hierro con ácido fólico x 30",
+      "category": "Suplemento",
+      "price": 74.81,
+      "active": true
+    },
+    {
+      "id": 24,
+      "code": "MS0024",
+      "name": "Proteína de suero 1 kg",
+      "category": "Suplemento",
+      "price": 110.0,
+      "active": true
+    },
+    {
+      "id": 25,
+      "code": "MS0025",
+      "name": "Alcohol medicinal 70% 1 L",
+      "category": "Cuidado personal",
+      "price": 5.0,
+      "active": false
+    },
+    {
+      "id": 26,
+      "code": "MS0026",
+      "name": "Protector solar FPS 50 60 ml",
+      "category": "Cuidado personal",
+      "price": 8.43,
+      "active": true
+    },
+    {
+      "id": 27,
+      "code": "MS0027",
+      "name": "Jabón dermatológico 90 g",
+      "category": "Cuidado personal",
+      "price": 14.2,
+      "active": true
+    },
+    {
+      "id": 28,
+      "code": "MS0028",
+      "name": "Pasta dental sensibilidad 90 g",
+      "category": "Cuidado personal",
+      "price": 23.94,
+      "active": false
+    },
+    {
+      "id": 29,
+      "code": "MS0029",
+      "name": "Shampoo anticaspa 400 ml",
+      "category": "Cuidado personal",
+      "price": 40.35,
+      "active": true
+    },
+    {
+      "id": 30,
+      "code": "MS0030",
+      "name": "Pañales para adulto talla M x 20",
+      "category": "Cuidado personal",
+      "price": 68.0,
+      "active": false
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "code": "C-DEMO-01",
+      "name": "Ana Ejemplo",
+      "district": "Cercado de Lima"
+    },
+    {
+      "id": 2,
+      "code": "C-DEMO-02",
+      "name": "Luis Demostración",
+      "district": "Miraflores"
+    },
+    {
+      "id": 3,
+      "code": "C-DEMO-03",
+      "name": "María Prueba",
+      "district": "Surco"
+    },
+    {
+      "id": 4,
+      "code": "C-DEMO-04",
+      "name": "José Referencia",
+      "district": "San Miguel"
+    }
+  ],
+  "metadata": [
+    {
+      "table_name": "sedes",
+      "column_name": "id_sede",
+      "description": "Puntos de atención / locales de la empresa.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "sedes",
+      "column_name": "codigo_sede",
+      "description": "Puntos de atención / locales de la empresa.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "sedes",
+      "column_name": "nombre_sede",
+      "description": "Puntos de atención / locales de la empresa.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "sedes",
+      "column_name": "distrito_sede",
+      "description": "Puntos de atención / locales de la empresa.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "sedes",
+      "column_name": "responsable",
+      "description": "Puntos de atención / locales de la empresa.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "id_empleado",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "codigo_empleado",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "nombres",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "apellidos",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "num_documento",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "cargo",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "id_sede",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "correo",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "sueldo",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "Sensible legal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "empleados",
+      "column_name": "fecha_ingreso",
+      "description": "Personal que atiende operaciones (contiene datos personales).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "id_cliente",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "codigo_cliente",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "tipo_documento",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "num_documento",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "nombres",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "apellidos",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "correo",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "telefono",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "distrito",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Personal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "segmento",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "fecha_registro",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "clientes",
+      "column_name": "condicion_cronica",
+      "description": "Clientes de la empresa (contiene datos personales y datos sensibles de salud).",
+      "sensitivity": "Sensible legal",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "id_producto",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "codigo_producto",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "nombre_producto",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "categoria",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "precio_base",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "productos_servicios",
+      "column_name": "activo",
+      "description": "Catálogo de medicamentos y productos.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "id_operacion",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "codigo_operacion",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "id_cliente",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "id_sede",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "id_empleado",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "fecha_operacion",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "canal",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "estado",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "operaciones",
+      "column_name": "monto_total",
+      "description": "Transacciones o atenciones (tabla de hechos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "id_detalle",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "id_operacion",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "id_producto",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "cantidad",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "precio_unitario",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "detalle_operacion",
+      "column_name": "subtotal",
+      "description": "Líneas de cada operación (relación N:M con productos).",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "id_pago",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "codigo_pago",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "id_operacion",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "fecha_pago",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "medio_pago",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "monto_pagado",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "pagos",
+      "column_name": "estado_pago",
+      "description": "Pagos asociados a cada operación.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "id_incidencia",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "codigo_incidencia",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "id_operacion",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "tipo_incidencia",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "severidad",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "fecha_reporte",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    },
+    {
+      "table_name": "incidencias",
+      "column_name": "estado_incidencia",
+      "description": "Reclamos u observaciones sobre operaciones.",
+      "sensitivity": "No sensible",
+      "source": "Diccionario oficial MediSur"
+    }
+  ],
+  "quality": [
+    {
+      "dimension": "Completitud",
+      "metric": "Clientes con correo",
+      "value": 93.3,
+      "target": 98,
+      "owner": "Data steward"
+    },
+    {
+      "dimension": "Unicidad",
+      "metric": "Documentos únicos",
+      "value": 97.1,
+      "target": 100,
+      "owner": "Data steward"
+    },
+    {
+      "dimension": "Exactitud",
+      "metric": "Montos no negativos",
+      "value": 99.2,
+      "target": 100,
+      "owner": "Data owner"
+    },
+    {
+      "dimension": "Consistencia",
+      "metric": "Fechas en ISO",
+      "value": 92.1,
+      "target": 100,
+      "owner": "Data engineer"
+    },
+    {
+      "dimension": "Integridad",
+      "metric": "Ventas con cliente existente",
+      "value": 98.5,
+      "target": 100,
+      "owner": "Data engineer"
+    }
+  ],
+  "governance": [
+    {
+      "dataset": "Productos",
+      "owner_role": "Data owner",
+      "steward_role": "Administrador",
+      "access_rule": "Lectura para todos los roles"
+    },
+    {
+      "dataset": "Clientes ficticios",
+      "owner_role": "Data owner",
+      "steward_role": "Administrador",
+      "access_rule": "Directorio mínimo para cada rol"
+    },
+    {
+      "dataset": "Ventas locales",
+      "owner_role": "Data owner",
+      "steward_role": "Vendedor",
+      "access_rule": "Vendedor registra; cajero cobra"
+    },
+    {
+      "dataset": "Bitácora local",
+      "owner_role": "Data owner",
+      "steward_role": "Auditor",
+      "access_rule": "Auditor y responsables consultan"
+    }
+  ]
+}

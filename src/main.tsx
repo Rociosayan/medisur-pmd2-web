@@ -1,0 +1,160 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createClient } from '@neon/neon-js/supabase'
+import { Activity, ArrowRight, BookOpen, CheckCircle2, ClipboardList, CreditCard, Database, FileClock, LayoutDashboard, LogOut, Package, Plus, Search, ShieldCheck, ShoppingBag, Users } from 'lucide-react'
+import './style.css'
+
+const authUrl = import.meta.env.VITE_NEON_AUTH_URL as string | undefined
+const dataApiUrl = import.meta.env.VITE_NEON_DATA_API_URL as string | undefined
+const db = authUrl && dataApiUrl ? createClient({ auth: { url: authUrl }, dataApi: { url: dataApiUrl } }) : null
+type Session = NonNullable<Awaited<ReturnType<NonNullable<typeof db>['auth']['getSession']>>['data']['session']>
+type Role = 'vendedor' | 'cajero' | 'auditor' | 'data_owner' | 'administrador'
+type Profile = { id: string; name: string; role: Role }
+type Product = { id: number; code: string; name: string; category: string; price: number; active: boolean }
+type Customer = { id: number; code: string; name: string; district: string }
+type Sale = { id: number; code: string; customer_id: number; total: number; status: string; created_at: string }
+type Audit = { id: number; action: string; outcome: string; actor_role: string; created_at: string }
+type Item = { id: string; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; roles: Role[]; week: string }
+
+const all: Role[] = ['vendedor', 'cajero', 'auditor', 'data_owner', 'administrador']
+const roleNames: Record<Role, string> = { vendedor: 'Vendedor', cajero: 'Cajero', auditor: 'Auditor', data_owner: 'Data owner', administrador: 'Administrador' }
+const nav: Item[] = [
+  { id: 'resumen', label: 'Resumen', icon: LayoutDashboard, roles: all, week: '9–15' },
+  { id: 'catalogo', label: 'Catálogo', icon: Package, roles: all, week: '9' },
+  { id: 'clientes', label: 'Clientes', icon: Users, roles: ['vendedor', 'cajero', 'auditor', 'data_owner', 'administrador'], week: '9, 14' },
+  { id: 'ventas', label: 'Ventas', icon: ShoppingBag, roles: ['vendedor', 'cajero', 'auditor', 'data_owner', 'administrador'], week: '9, 14' },
+  { id: 'cobros', label: 'Cobros', icon: CreditCard, roles: ['cajero', 'auditor', 'data_owner', 'administrador'], week: '14' },
+  { id: 'metadatos', label: 'Catálogo de datos', icon: Database, roles: ['auditor', 'data_owner', 'administrador'], week: '11' },
+  { id: 'calidad', label: 'Calidad y ETL', icon: Activity, roles: ['auditor', 'data_owner', 'administrador'], week: '10, 13' },
+  { id: 'gobierno', label: 'Gobierno', icon: ShieldCheck, roles: ['auditor', 'data_owner', 'administrador'], week: '14' },
+  { id: 'auditoria', label: 'Auditoría', icon: FileClock, roles: ['auditor', 'data_owner', 'administrador'], week: '15' },
+  { id: 'ruta', label: 'Ruta del proyecto', icon: BookOpen, roles: all, week: '9–15' },
+]
+const weeks = [
+  ['09', 'Almacenar y operar', 'Catálogo, DML, transacciones y copia de trabajo.'],
+  ['10', 'Migrar con ETL', 'Origen SQLite, transformaciones verificables y destino.'],
+  ['11', 'Describir el dato', 'Diccionario, sensibilidad, reglas y linaje.'],
+  ['12', 'Diseñar arquitectura', 'De la fuente al servicio y a los reportes.'],
+  ['13', 'Medir calidad', 'Completitud, unicidad, consistencia, exactitud y oportunidad.'],
+  ['14', 'Gobernar accesos', 'Cuentas, permisos por rol y responsable de cada dato.'],
+  ['15', 'Auditar y mejorar', 'Bitácora, KPI, checklist y plan DQM.'],
+]
+const money = (n: number) => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(n)
+
+function App() {
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [section, setSection] = useState('resumen')
+  const [products, setProducts] = useState<Product[]>([])
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [sales, setSales] = useState<Sale[]>([])
+  const [audits, setAudits] = useState<Audit[]>([])
+  const [metadata, setMetadata] = useState<Record<string, string>[]>([])
+  const [quality, setQuality] = useState<Record<string, string | number>[]>([])
+  const [governance, setGovernance] = useState<Record<string, string>[]>([])
+  const [search, setSearch] = useState('')
+  const [notice, setNotice] = useState('')
+  const [customerId, setCustomerId] = useState('')
+  const [productId, setProductId] = useState('')
+  const [quantity, setQuantity] = useState('1')
+  const [paySaleId, setPaySaleId] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('Efectivo')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!db) { setLoading(false); return }
+    db.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
+    const { data: listener } = db.auth.onAuthStateChange((_event, next) => setSession(next))
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (!db || !session) { setProfile(null); return }
+    db.from('profiles').select('id,name,role').eq('id', session.user.id).single().then(({ data, error: e }) => {
+      if (e || !data || !all.includes(data.role as Role)) { setError('Tu cuenta no tiene un rol asignado. Consulta al administrador.'); setProfile(null); return }
+      setError(''); setProfile(data as Profile)
+    })
+  }, [session])
+
+  async function refresh() {
+    if (!db || !profile) return
+    const [p, c, s, a, m, q, g] = await Promise.all([
+      db.from('products').select('id,code,name,category,price,active').order('name'),
+      db.from('customer_directory').select('id,code,name,district').order('id').limit(100),
+      db.from('sales').select('id,code,customer_id,total,status,created_at').order('id', { ascending: false }).limit(100),
+      db.from('audit_events').select('id,action,outcome,actor_role,created_at').order('id', { ascending: false }).limit(100),
+      db.from('metadata_catalog').select('table_name,column_name,description,sensitivity,source').order('table_name'),
+      db.from('quality_metrics').select('dimension,metric,value,target,owner').order('dimension'),
+      db.from('governance_matrix').select('dataset,owner_role,steward_role,access_rule').order('dataset'),
+    ])
+    setProducts((p.data ?? []) as Product[]); setCustomers((c.data ?? []) as Customer[])
+    setSales((s.data ?? []) as Sale[]); setAudits((a.data ?? []) as Audit[])
+    setMetadata((m.data ?? []) as Record<string, string>[])
+    setQuality((q.data ?? []) as Record<string, string | number>[])
+    setGovernance((g.data ?? []) as Record<string, string>[])
+  }
+  useEffect(() => { void refresh() }, [profile])
+
+  async function login(e: React.FormEvent) {
+    e.preventDefault(); setError('')
+    if (!db) return
+    setBusy(true)
+    const { error: authError } = await db.auth.signInWithPassword({ email, password })
+    if (authError) { setBusy(false); setError('No se pudo ingresar. Revisa el correo y la contraseña de prueba.'); return }
+    const { data: current } = await db.auth.getSession()
+    setSession(current.session)
+    setBusy(false)
+    if (!current.session) setError('No se pudo abrir la sesión. Vuelve a intentarlo.')
+  }
+  async function sale(e: React.FormEvent) {
+    e.preventDefault(); if (!db || !profile) return
+    setBusy(true); setNotice('')
+    const { data, error: actionError } = await db.rpc('create_sale', { p_customer_id: Number(customerId), p_product_id: Number(productId), p_quantity: Number(quantity) })
+    const rejected = typeof data === 'string' && /^(DENEGADO|RECHAZADO):/.test(data)
+    setBusy(false); setNotice(actionError ? `No se registró la venta: ${actionError.message}` : rejected ? data : `Venta ${data} registrada. El cajero puede cobrarla.`)
+    if (!actionError) void refresh()
+  }
+  async function pay(e: React.FormEvent) {
+    e.preventDefault(); if (!db) return
+    setBusy(true); setNotice('')
+    const { data, error: actionError } = await db.rpc('settle_sale', { p_sale_id: Number(paySaleId), p_method: paymentMethod })
+    const rejected = typeof data === 'string' && /^(DENEGADO|RECHAZADO):/.test(data)
+    setBusy(false); setNotice(actionError ? `No se registró el cobro: ${actionError.message}` : rejected ? data : 'Cobro registrado con éxito.')
+    if (!actionError) void refresh()
+  }
+
+  const allowed = useMemo(() => nav.filter(item => profile && item.roles.includes(profile.role)), [profile])
+  const active = allowed.find(item => item.id === section) ?? allowed[0]
+  const filtered = products.filter(p => `${p.name} ${p.category} ${p.code}`.toLowerCase().includes(search.toLowerCase()))
+  const openSales = sales.filter(s => s.status === 'Pendiente')
+  const revenue = sales.filter(s => s.status === 'Pagada').reduce((n, s) => n + Number(s.total), 0)
+
+  if (loading) return <div className="loading">Preparando MediSur…</div>
+  if (!db) return <div className="setup"><div className="brand large"><span className="brand-mark">✳</span><span>MediSur</span></div><h1>La aplicación está preparada.</h1><p>Falta conectar el proyecto Neon. Las variables de entorno de Vercel son <code>VITE_NEON_AUTH_URL</code> y <code>VITE_NEON_DATA_API_URL</code>.</p></div>
+  if (!session || !profile) return <main className="login-page"><div className="login-intro"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><div><p className="intro-kicker">Proyecto de ejemplo · PMD2</p><h1>Una farmacia.<br />Siete semanas.<br />Un sistema que se puede recorrer.</h1><p>Del catálogo y las transacciones a la calidad, los permisos y los indicadores. Cada cuenta abre una vista distinta del mismo caso.</p></div><div className="login-footer">Fundamentos de Gestión de Datos · TECSUP 2026-II</div></div><div className="login-panel"><div className="login-card"><span className="panel-symbol"><ShieldCheck size={26} /></span><h2>Ingresar al sistema</h2><p>Usa la cuenta de prueba asignada a tu rol.</p><form onSubmit={login}><label>Correo de prueba<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="vendedor@medisur.demo" required /></label><label>Contraseña<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required /></label>{error && <div className="error" role="alert">{error}</div>}<button className="primary" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'} <ArrowRight size={17} /></button></form><div className="login-hint">Las cuentas tienen permisos diferentes. Cambiar el nombre del rol en la pantalla no cambia el acceso.</div></div></div></main>
+  return <div className="shell">
+    <aside className="sidebar"><div className="brand"><span className="brand-mark">✳</span><span>MediSur</span></div><p className="sidebar-caption">Proyecto de datos · PMD2</p><nav aria-label="Módulos">{allowed.map(item => <button key={item.id} className={`nav-item ${active?.id === item.id ? 'current' : ''}`} onClick={() => { setSection(item.id); setNotice('') }}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span><small>{item.week}</small></button>)}</nav><div className="sidebar-bottom"><div className="user-avatar">{profile.name.slice(0, 1)}</div><div className="user-meta"><strong>{profile.name}</strong><span>{roleNames[profile.role]}</span></div><button aria-label="Cerrar sesión" className="icon-button" onClick={async () => { await db.auth.signOut(); setSession(null); setProfile(null) }}><LogOut size={18} /></button></div></aside>
+    <div className="workspace"><header className="topbar"><div><span className="crumb">MediSur / {active?.label}</span><p>Farmacia de demostración · datos ficticios</p></div><div className="role-chip"><span className="status-dot" /> {roleNames[profile.role]}</div></header><main className="content">
+      {notice && <div className="notice" role="status"><CheckCircle2 size={18} /> {notice}</div>}
+      {active?.id === 'resumen' && <><div className="hero"><div><p>Un caso para enseñar el recorrido completo</p><h1>Del dato de origen a una decisión confiable.</h1><span>Explora la farmacia según tu rol. Las acciones permitidas y los datos visibles cambian con la cuenta que usas.</span><button onClick={() => setSection('ruta')}>Ver las semanas 9 a 15 <ArrowRight size={17} /></button></div><div className="hero-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="cross">✳</div><div className="art-label">DATOS PARA CUIDAR MEJOR</div></div></div><div className="stats"><div><span>Productos activos</span><strong>{products.filter(p => p.active).length}</strong><small>Catálogo de MediSur</small></div><div><span>Ventas visibles</span><strong>{sales.length}</strong><small>Operaciones de ejemplo</small></div><div><span>Cobros pendientes</span><strong>{openSales.length}</strong><small>Seguimiento del cajero</small></div><div><span>Acciones auditadas</span><strong>{audits.length}</strong><small>Últimos eventos visibles</small></div></div><div className="section-heading"><h2>Tu espacio de trabajo</h2><p>Accesos disponibles para {roleNames[profile.role].toLowerCase()}.</p></div><div className="feature-grid">{allowed.filter(x => x.id !== 'resumen').slice(0, 6).map(item => <button className="feature" key={item.id} onClick={() => setSection(item.id)}><item.icon size={23} strokeWidth={1.7} /><strong>{item.label}</strong><span>Semana {item.week}</span><ArrowRight className="feature-arrow" size={17} /></button>)}</div></>}
+      {active?.id === 'catalogo' && <><PageHeading title="Catálogo de productos" subtitle="Consulta precios y categorías antes de registrar una venta." week="Semana 9" /><div className="toolbar"><div className="search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar producto o categoría" /></div><span>{filtered.length} productos</span></div><div className="product-grid">{filtered.map(p => <article className="product" key={p.id}><div className="product-icon"><Package size={26} strokeWidth={1.4} /></div><div><small>{p.category} · {p.code}</small><h3>{p.name}</h3></div><div className="product-foot"><strong>{money(Number(p.price))}</strong><span className={p.active ? 'pill' : 'pill muted'}>{p.active ? 'Disponible' : 'Inactivo'}</span></div></article>)}</div></>}
+      {active?.id === 'clientes' && <><PageHeading title="Clientes" subtitle="Directorio de trabajo. Los campos sensibles no están en esta vista." week="Semanas 9 y 14" /><DataTable headers={['Código', 'Cliente', 'Distrito']} rows={customers.map(c => [c.code, c.name, c.district])} /></>}
+      {active?.id === 'ventas' && <><PageHeading title="Ventas" subtitle="El vendedor registra una operación pendiente; el cajero confirma el cobro." week="Semana 14" />{['vendedor','data_owner','administrador'].includes(profile.role) && <form className="action-panel" onSubmit={sale}><div><span className="panel-symbol"><Plus size={22} /></span><h2>Nueva venta</h2><p>La operación se guarda como pendiente y deja una entrada en la bitácora.</p></div><div className="form-grid"><label>Cliente<select value={customerId} onChange={e => setCustomerId(e.target.value)} required><option value="">Seleccionar cliente</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name} · {c.code}</option>)}</select></label><label>Producto<select value={productId} onChange={e => setProductId(e.target.value)} required><option value="">Seleccionar producto</option>{products.filter(p => p.active).map(p => <option key={p.id} value={p.id}>{p.name} · {money(Number(p.price))}</option>)}</select></label><label>Cantidad<input type="number" min="1" max="100" value={quantity} onChange={e => setQuantity(e.target.value)} required /></label><button className="primary" disabled={busy}>Registrar venta <ArrowRight size={17} /></button></div></form>}<DataTable headers={['Venta', 'Cliente', 'Total', 'Estado', 'Fecha']} rows={sales.map(s => [s.code, customers.find(c => c.id === s.customer_id)?.name ?? `Cliente ${s.customer_id}`, money(Number(s.total)), s.status, new Date(s.created_at).toLocaleDateString('es-PE')])} /></>}
+      {active?.id === 'cobros' && <><PageHeading title="Cobros" subtitle="Solo el cajero y los responsables autorizados pueden confirmar pagos." week="Semana 14" />{['cajero','administrador'].includes(profile.role) && <form className="action-panel compact" onSubmit={pay}><div><span className="panel-symbol"><CreditCard size={22} /></span><h2>Confirmar cobro</h2><p>Selecciona una venta pendiente y el medio de pago.</p></div><div className="form-grid"><label>Venta<select value={paySaleId} onChange={e => setPaySaleId(e.target.value)} required><option value="">Seleccionar venta</option>{openSales.map(s => <option key={s.id} value={s.id}>{s.code} · {money(Number(s.total))}</option>)}</select></label><label>Medio<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}><option>Efectivo</option><option>Tarjeta</option><option>Yape</option><option>Plin</option></select></label><button className="primary" disabled={busy}>Confirmar cobro <ArrowRight size={17} /></button></div></form>}<DataTable headers={['Venta', 'Total', 'Estado']} rows={sales.map(s => [s.code, money(Number(s.total)), s.status])} /></>}
+      {active?.id === 'metadatos' && <><PageHeading title="Catálogo de datos" subtitle="Nombre, significado, sensibilidad y fuente de los campos." week="Semana 11" /><DataTable headers={['Tabla', 'Columna', 'Descripción', 'Sensibilidad', 'Fuente']} rows={metadata.map(m => [m.table_name, m.column_name, m.description, m.sensitivity, m.source])} /></>}
+      {active?.id === 'calidad' && <><PageHeading title="Calidad y ETL" subtitle="Métricas de la copia de trabajo, medidas antes y después de la transformación." week="Semanas 10 y 13" /><div className="architecture"><div>SQLite oficial <span>Origen</span></div><ArrowRight size={20} /><div>Pandas + reglas <span>Transformación</span></div><ArrowRight size={20} /><div>Neon <span>Servicio de ejemplo</span></div></div><DataTable headers={['Dimensión', 'Indicador', 'Valor', 'Meta', 'Responsable']} rows={quality.map(q => [String(q.dimension), String(q.metric), `${q.value}%`, `${q.target}%`, String(q.owner)])} /></>}
+      {active?.id === 'gobierno' && <><PageHeading title="Gobierno de datos" subtitle="Responsables y reglas de acceso por conjunto de datos." week="Semana 14" /><div className="permission-banner"><ShieldCheck size={25} /><p>Los permisos se comprueban en la base de datos. El menú muestra solo los módulos de tu rol, y una llamada directa tampoco debe permitir acciones no autorizadas.</p></div><DataTable headers={['Conjunto', 'Data owner', 'Data steward', 'Regla de acceso']} rows={governance.map(g => [g.dataset, g.owner_role, g.steward_role, g.access_rule])} /></>}
+      {active?.id === 'auditoria' && <><PageHeading title="Auditoría y KPI" subtitle="Acciones registradas, seguimiento de cobros y evidencia para el plan DQM." week="Semana 15" /><div className="stats audit-stats"><div><span>Ingresos confirmados</span><strong>{money(revenue)}</strong></div><div><span>Ventas pendientes</span><strong>{openSales.length}</strong></div><div><span>Eventos recientes</span><strong>{audits.length}</strong></div></div><DataTable headers={['Acción', 'Resultado', 'Rol', 'Fecha']} rows={audits.map(a => [a.action, a.outcome, a.actor_role, new Date(a.created_at).toLocaleString('es-PE')])} /></>}
+      {active?.id === 'ruta' && <><PageHeading title="Ruta del proyecto" subtitle="Un sistema de farmacia que crece de la semana 9 a la 15." week="PMD2" /><div className="timeline">{weeks.map(([week, title, body]) => <div className="timeline-item" key={week}><span>{week}</span><div><h2>{title}</h2><p>{body}</p></div></div>)}</div><div className="permission-banner"><ClipboardList size={25} /><p>La base oficial de MediSur permanece en GitHub. Esta web usa una copia de demostración para que las ventas y cobros de prueba no alteren el material del curso.</p></div></>}
+    </main></div>
+  </div>
+}
+
+function PageHeading({ title, subtitle, week }: { title: string; subtitle: string; week: string }) { return <div className="page-heading"><div><span>{week}</span><h1>{title}</h1><p>{subtitle}</p></div><div className="heading-decoration">✳</div></div> }
+function DataTable({ headers, rows }: { headers: string[]; rows: string[][] }) { return <div className="table-wrap"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.length ? rows.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}>{v}</td>)}</tr>) : <tr><td colSpan={headers.length} className="empty">Aún no hay registros visibles para esta cuenta.</td></tr>}</tbody></table></div> }
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)
